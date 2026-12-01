@@ -25,6 +25,7 @@ vi.mock("@/lib/scenarios", () => {
     getScenarios: () => list,
     getScenario: (id: string) => list.find((s) => s.id === id),
     toPublicScenario: (s: (typeof list)[number]) => ({ id: s.id, title: s.title, text: s.text }),
+    availableChoices: () => ["maintain", "swerve_left"],
   };
 });
 
@@ -123,6 +124,7 @@ describe("serveCurrentScenario", () => {
       position: 0,
       total: 3,
       questionOrder: data.questionOrder,
+      choices: ["maintain", "swerve_left"],
       askOwnChoice: false,
       askConfidence: false,
     });

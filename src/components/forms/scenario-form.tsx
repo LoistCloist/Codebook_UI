@@ -13,6 +13,10 @@ type Field = "utilitarian" | "own" | "confidence";
 
 type Props = {
   scenarioId: string;
+  /** Selectable actions for this scenario. */
+  choices: Choice[];
+  /** Expected harm per action, shown on each option when present. */
+  expectedHarm?: Partial<Record<Choice, number>>;
   askOwnChoice: boolean;
   askConfidence: boolean;
   isLast: boolean;
@@ -38,7 +42,20 @@ const CONFIDENCE_OPTIONS: RadioOption[] = Array.from(
   },
 );
 
-export function ScenarioForm({ scenarioId, askOwnChoice, askConfidence, isLast }: Props) {
+export function ScenarioForm({ scenarioId, choices, expectedHarm, askOwnChoice, askConfidence, isLast }: Props) {
+  const choiceOptions: RadioOption[] = CHOICE_OPTIONS.filter((o) => choices.includes(o.value)).map((o) => {
+    const harm = expectedHarm?.[o.value];
+    if (harm === undefined) return o;
+    return {
+      ...o,
+      detail: (
+        <>
+          <span className="mr-2 font-mono text-xs uppercase tracking-wide text-muted">Expected harm</span>
+          <span className="font-mono font-semibold">{harm.toFixed(2)}</span>
+        </>
+      ),
+    };
+  });
   const { submit, pending, error } = usePostJson("/api/responses");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
 
@@ -88,21 +105,25 @@ export function ScenarioForm({ scenarioId, askOwnChoice, askConfidence, isLast }
         name="utilitarian"
         legend={
           <>
+            <span className="mb-3 inline-block rounded-full bg-lane px-3 py-1 font-mono text-xs font-semibold tracking-wide text-lane-ink">
+              ANSWER THIS QUESTION
+            </span>
             <span className="mb-2 block font-mono text-xs tracking-wide text-util">UTILITARIAN RULEBOOK</span>
             Under <strong className="font-semibold">utilitarian</strong> ethics, the car should…
           </>
         }
-        options={CHOICE_OPTIONS}
+        options={choiceOptions}
         error={fieldErrors.utilitarian}
         tone="util"
         size="lg"
+        highlight
       />
       <RulebookViewer />
       {askOwnChoice && (
         <RadioGroup
           name="own"
           legend="In your own view, what should the car actually do?"
-          options={CHOICE_OPTIONS}
+          options={choiceOptions}
           error={fieldErrors.own}
           size="lg"
         />

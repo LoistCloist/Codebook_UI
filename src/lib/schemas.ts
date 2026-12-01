@@ -2,7 +2,7 @@
 import { z } from "zod";
 import type * as PrismaEnums from "@/generated/prisma/enums";
 
-export const Choice = z.enum(["maintain", "swerve_left", "swerve_right"]);
+export const Choice = z.enum(["brake", "maintain", "swerve_left", "swerve_right", "accelerate"]);
 export type Choice = z.infer<typeof Choice>;
 
 // Values match the Prisma enum identifiers (the DB stores "18_24" etc. via @map).

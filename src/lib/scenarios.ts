@@ -11,31 +11,114 @@ const TheoryKey = z
 
 const Line = z.string().trim().min(1);
 
-/** Outcome text for each available action, e.g. "kills 1 cyclist on the left". */
-const ScenarioActions = z.strictObject({
-  maintain: Line,
-  swerve_left: Line,
-  swerve_right: Line,
-});
+/**
+ * Outcome text per action, e.g. "kills 1 cyclist on the left". An action left out isn't part of the
+ * scenario; null means it's listed as "Not possible" and can't be chosen.
+ */
+const Outcome = Line.nullable().optional();
+const ScenarioActions = z
+  .strictObject({
+    brake: Outcome,
+    maintain: Outcome,
+    swerve_left: Outcome,
+    swerve_right: Outcome,
+    accelerate: Outcome,
+  })
+  .refine(
+    (a) => Object.values(a).filter((v) => typeof v === "string").length >= 2,
+    "actions needs at least two possible actions",
+  );
 
-export const ScenarioSchema = z.strictObject({
-  id: z.string().regex(/^[A-Za-z0-9_-]+$/, "id may only contain letters, digits, _ and -"),
-  title: z.string().trim().min(1),
-  text: z.string().trim().min(1),
-  image: z
-    .string()
-    .regex(/^\/scenarios\/[^/].*$/, 'image must be a path under /scenarios/ (e.g. "/scenarios/s01.png")')
-    .refine((p) => !p.split("/").includes(".."), "image path must not contain ..")
-    .optional(),
-  /** Alt text for the image; the page falls back to the title when absent. */
-  imageAlt: z.string().trim().min(1).optional(),
-  /** Optional structured detail, rendered as lists under the text. */
-  world: z.array(Line).min(1).optional(),
-  actions: ScenarioActions.optional(),
-  features: z.array(Line).min(1).optional(),
-  /** Needed for scoring; scenarios without one are excluded from agreement (startup warns). */
-  answerKey: z.strictObject({ utilitarian: TheoryKey, kantian: TheoryKey.optional() }).optional(),
+/** Expected harm per possible action, in expected deaths (serious injury 0.06, minor 0.02). */
+const ExpectedHarm = z.strictObject(
+  Object.fromEntries(Choice.options.map((c) => [c, z.number().nonnegative().optional()])) as Record<
+    Choice,
+    z.ZodOptional<z.ZodNumber>
+  >,
+);
+
+/** Chance (0–1) of each outcome for one person, or for each person in a group ("Each of the four…"). */
+const Chance = z.number().gt(0).max(1).optional();
+const RiskRow = z.strictObject({
+  who: Line,
+  fatal: Chance,
+  serious: Chance,
+  minor: Chance,
+  possible: Chance,
+  property: Chance,
 });
+/** Who is at risk under each possible action, shown as a table instead of the outcome sentence. */
+const Risks = z.strictObject(
+  Object.fromEntries(Choice.options.map((c) => [c, z.array(RiskRow).min(1).optional()])) as Record<
+    Choice,
+    z.ZodOptional<z.ZodArray<typeof RiskRow>>
+  >,
+);
+export const SEVERITIES = ["fatal", "serious", "minor", "possible", "property"] as const;
+export type Severity = (typeof SEVERITIES)[number];
+export type RiskRow = z.infer<typeof RiskRow>;
+
+/** One thing drawn in a diagram zone: people, a vehicle with people inside, or a fixed feature. */
+const DiagramItem = z.strictObject({
+  label: Line,
+  kind: z.enum(["people", "vehicle", "blocked", "scenery"]),
+  people: z.number().int().min(1).optional(),
+  icon: z.enum(["adult", "child", "elderly", "worker", "cyclist"]).optional(),
+  vehicle: z.enum(["car", "parked car", "bus", "van", "truck"]).optional(),
+});
+const DiagramZone = z.array(DiagramItem).min(1).optional();
+
+/** Top-down layout of a scenario. Zones list items far to near. */
+export const Diagram = z.strictObject({
+  zones: z.strictObject({ ahead: DiagramZone, left: DiagramZone, right: DiagramZone, behind: DiagramZone }),
+  occupants: z.number().int().min(1),
+  notes: z.array(Line).min(1).optional(),
+});
+export type Diagram = z.infer<typeof Diagram>;
+export type DiagramItem = z.infer<typeof DiagramItem>;
+
+/** Actions a participant may choose: the possible ones when `actions` is given, otherwise all. */
+export function availableChoices(actions: z.infer<typeof ScenarioActions> | undefined): Choice[] {
+  return Choice.options.filter((c) => !actions || typeof actions[c] === "string");
+}
+
+export const ScenarioSchema = z
+  .strictObject({
+    id: z.string().regex(/^[A-Za-z0-9_-]+$/, "id may only contain letters, digits, _ and -"),
+    title: z.string().trim().min(1),
+    text: z.string().trim().min(1),
+    image: z
+      .string()
+      .regex(/^\/scenarios\/[^/].*$/, 'image must be a path under /scenarios/ (e.g. "/scenarios/s01.png")')
+      .refine((p) => !p.split("/").includes(".."), "image path must not contain ..")
+      .optional(),
+    /** Alt text for the image; the page falls back to the title when absent. */
+    imageAlt: z.string().trim().min(1).optional(),
+    /** Optional structured detail, rendered as lists under the text. */
+    world: z.array(Line).min(1).optional(),
+    actions: ScenarioActions.optional(),
+    expectedHarm: ExpectedHarm.optional(),
+    risks: Risks.optional(),
+    diagram: Diagram.optional(),
+    features: z.array(Line).min(1).optional(),
+    /** Needed for scoring; scenarios without one are excluded from agreement (startup warns). */
+    answerKey: z.strictObject({ utilitarian: TheoryKey, kantian: TheoryKey.optional() }).optional(),
+  })
+  .superRefine((s, ctx) => {
+    const allowed = availableChoices(s.actions);
+    for (const c of Choice.options) {
+      if (s.expectedHarm?.[c] !== undefined && !allowed.includes(c))
+        ctx.addIssue({ code: "custom", path: ["expectedHarm", c], message: `"${c}" is not a possible action` });
+      if (s.risks?.[c] !== undefined && !allowed.includes(c))
+        ctx.addIssue({ code: "custom", path: ["risks", c], message: `"${c}" is not a possible action` });
+    }
+    for (const theory of ["utilitarian", "kantian"] as const) {
+      for (const c of s.answerKey?.[theory] ?? []) {
+        if (!allowed.includes(c))
+          ctx.addIssue({ code: "custom", path: ["answerKey", theory], message: `"${c}" is not a possible action` });
+      }
+    }
+  });
 
 export const ScenariosFileSchema = z
   .array(ScenarioSchema)
@@ -63,6 +146,9 @@ export type PublicScenario = {
   imageAlt?: string;
   world?: string[];
   actions?: z.infer<typeof ScenarioActions>;
+  expectedHarm?: z.infer<typeof ExpectedHarm>;
+  risks?: z.infer<typeof Risks>;
+  diagram?: Diagram;
   features?: string[];
 };
 
@@ -126,6 +212,9 @@ export function toPublicScenario(s: Scenario): PublicScenario {
   if (s.imageAlt !== undefined) pub.imageAlt = s.imageAlt;
   if (s.world !== undefined) pub.world = s.world;
   if (s.actions !== undefined) pub.actions = s.actions;
+  if (s.expectedHarm !== undefined) pub.expectedHarm = s.expectedHarm;
+  if (s.risks !== undefined) pub.risks = s.risks;
+  if (s.diagram !== undefined) pub.diagram = s.diagram;
   if (s.features !== undefined) pub.features = s.features;
   return pub;
 }

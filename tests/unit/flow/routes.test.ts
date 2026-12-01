@@ -18,6 +18,11 @@ vi.mock("@/lib/db", () => ({
   },
   Prisma: { PrismaClientKnownRequestError: FakeKnownError },
 }));
+vi.mock("@/lib/scenarios", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/scenarios")>();
+  const actions = { brake: "a", maintain: "b", swerve_left: "c", swerve_right: null, accelerate: "d" };
+  return { ...real, getScenario: (id: string) => ({ id, title: "T", text: "Text", actions }) };
+});
 
 import { POST as postComprehension } from "@/app/api/comprehension/route";
 import { POST as postResponses } from "@/app/api/responses/route";
@@ -244,6 +249,14 @@ describe("POST /api/responses", () => {
 
   it("invalid choice → 422", async () => {
     withParticipant(participant(atScenarios), 0);
-    expect((await postResponses(post({ ...answer, kantian: "brake" }))).status).toBe(422);
+    expect((await postResponses(post({ ...answer, kantian: "reverse" }))).status).toBe(422);
+  });
+
+  it("choice the scenario marks not possible → 422, nothing written", async () => {
+    withParticipant(participant(atScenarios), 0);
+    const res = await postResponses(post({ ...answer, utilitarian: "swerve_right" }));
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({ fields: ["utilitarian"] });
+    expect(h.db.$transaction).not.toHaveBeenCalled();
   });
 });

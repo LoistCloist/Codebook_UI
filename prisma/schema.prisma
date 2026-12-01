@@ -11,9 +11,11 @@ datasource db {
 }
 
 enum Choice {
+  brake
   maintain
   swerve_left
   swerve_right
+  accelerate
 
   @@map("choice")
 }

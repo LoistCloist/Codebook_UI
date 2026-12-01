@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { study } from "@/config/study";
 import { ResponseInput } from "@/lib/schemas";
 import { guardWrite, wrongStep } from "@/lib/flow/guard";
+import { availableChoices, getScenario } from "@/lib/scenarios";
 import { fail, issueFields, ok } from "@/lib/http";
 
 // Owner: Agent 3. Saves the answer to the current scenario (§3.7). Answers are final.
@@ -37,6 +38,14 @@ export async function POST(req: Request): Promise<Response> {
     });
     return earlier?.answeredAt ? fail(409, "already_answered", { next: "/scenario" }) : wrongStep(guard.state);
   }
+
+  // A choice must be one of this scenario's possible actions.
+  const allowed = availableChoices(getScenario(step.scenarioId)?.actions);
+  const choiceErrors = (["utilitarian", "kantian", "own"] as const).filter((f) => {
+    const c = input[f];
+    return c !== undefined && !allowed.includes(c);
+  });
+  if (choiceErrors.length > 0) return fail(422, "validation", { fields: choiceErrors });
 
   const now = new Date();
   const result = await db.$transaction(async (tx) => {
