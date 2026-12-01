@@ -91,6 +91,13 @@ describe("scenario loader", () => {
       [valid({ actions: { ...ACTIONS, swerve_left: null }, answerKey: undefined, expectedHarm: { swerve_left: 1 } })],
     ],
     ["negative expectedHarm", [valid({ expectedHarm: { maintain: -1 } })]],
+    ["risk chance above 1", [valid({ risks: { maintain: [{ who: "A", fatal: 1.5 }] } })]],
+    ["risk chance of 0", [valid({ risks: { maintain: [{ who: "A", fatal: 0 }] } })]],
+    ["empty risk table", [valid({ risks: { maintain: [] } })]],
+    [
+      "risks for an impossible action",
+      [valid({ actions: { ...ACTIONS, swerve_left: null }, answerKey: undefined, risks: { swerve_left: [{ who: "A" }] } })],
+    ],
     ["diagram with an empty zone", [valid({ diagram: { zones: { ahead: [] }, occupants: 1 } })]],
     [
       "diagram item of an unknown kind",
@@ -165,6 +172,8 @@ describe("scenario loader", () => {
       parseScenarios([valid({ actions: ACTIONS, expectedHarm: { maintain: 2.12, swerve_left: 0.5 }, diagram })])[0],
     );
     expect(pub.expectedHarm).toEqual({ maintain: 2.12, swerve_left: 0.5 });
+    const risks = { maintain: [{ who: "Each of the two adults ahead", fatal: 0.25, serious: 0.5 }] };
+    expect(toPublicScenario(parseScenarios([valid({ actions: ACTIONS, risks })])[0]).risks).toEqual(risks);
     expect(pub.diagram).toEqual(diagram);
     expect(pub).not.toHaveProperty("answerKey");
   });

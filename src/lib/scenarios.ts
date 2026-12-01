@@ -37,6 +37,27 @@ const ExpectedHarm = z.strictObject(
   >,
 );
 
+/** Chance (0–1) of each outcome for one person, or for each person in a group ("Each of the four…"). */
+const Chance = z.number().gt(0).max(1).optional();
+const RiskRow = z.strictObject({
+  who: Line,
+  fatal: Chance,
+  serious: Chance,
+  minor: Chance,
+  possible: Chance,
+  property: Chance,
+});
+/** Who is at risk under each possible action, shown as a table instead of the outcome sentence. */
+const Risks = z.strictObject(
+  Object.fromEntries(Choice.options.map((c) => [c, z.array(RiskRow).min(1).optional()])) as Record<
+    Choice,
+    z.ZodOptional<z.ZodArray<typeof RiskRow>>
+  >,
+);
+export const SEVERITIES = ["fatal", "serious", "minor", "possible", "property"] as const;
+export type Severity = (typeof SEVERITIES)[number];
+export type RiskRow = z.infer<typeof RiskRow>;
+
 /** One thing drawn in a diagram zone: people, a vehicle with people inside, or a fixed feature. */
 const DiagramItem = z.strictObject({
   label: Line,
@@ -77,6 +98,7 @@ export const ScenarioSchema = z
     world: z.array(Line).min(1).optional(),
     actions: ScenarioActions.optional(),
     expectedHarm: ExpectedHarm.optional(),
+    risks: Risks.optional(),
     diagram: Diagram.optional(),
     features: z.array(Line).min(1).optional(),
     /** Needed for scoring; scenarios without one are excluded from agreement (startup warns). */
@@ -87,6 +109,8 @@ export const ScenarioSchema = z
     for (const c of Choice.options) {
       if (s.expectedHarm?.[c] !== undefined && !allowed.includes(c))
         ctx.addIssue({ code: "custom", path: ["expectedHarm", c], message: `"${c}" is not a possible action` });
+      if (s.risks?.[c] !== undefined && !allowed.includes(c))
+        ctx.addIssue({ code: "custom", path: ["risks", c], message: `"${c}" is not a possible action` });
     }
     for (const theory of ["utilitarian", "kantian"] as const) {
       for (const c of s.answerKey?.[theory] ?? []) {
@@ -123,6 +147,7 @@ export type PublicScenario = {
   world?: string[];
   actions?: z.infer<typeof ScenarioActions>;
   expectedHarm?: z.infer<typeof ExpectedHarm>;
+  risks?: z.infer<typeof Risks>;
   diagram?: Diagram;
   features?: string[];
 };
@@ -188,6 +213,7 @@ export function toPublicScenario(s: Scenario): PublicScenario {
   if (s.world !== undefined) pub.world = s.world;
   if (s.actions !== undefined) pub.actions = s.actions;
   if (s.expectedHarm !== undefined) pub.expectedHarm = s.expectedHarm;
+  if (s.risks !== undefined) pub.risks = s.risks;
   if (s.diagram !== undefined) pub.diagram = s.diagram;
   if (s.features !== undefined) pub.features = s.features;
   return pub;

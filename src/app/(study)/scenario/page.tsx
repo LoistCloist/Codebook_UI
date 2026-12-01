@@ -6,7 +6,9 @@ import { serveCurrentScenario } from "@/lib/flow/scenario";
 import { ScenarioForm } from "@/components/forms/scenario-form";
 import { ScenarioDiagram } from "@/components/scenario/scenario-diagram";
 import { RoadDiagram } from "@/components/scenario/road-diagram";
+import { RiskTable } from "@/components/scenario/risk-table";
 import { parseScene } from "@/lib/scene";
+import { SEVERITIES } from "@/lib/scenarios";
 import { CHOICE_OPTIONS } from "@/config/study";
 
 export const metadata: Metadata = { title: "Scenario" };
@@ -18,6 +20,9 @@ export default async function ScenarioPage() {
   const isLast = s.position + 1 === s.total; // position is 0-based
   // A hand-made image wins; otherwise draw the scene from the action outcomes when they parse.
   const scene = !s.image && !s.diagram && s.actions ? parseScene(s.actions) : null;
+  // Outcome columns used anywhere in the scenario, so every action's table has the same columns.
+  const riskRows = Object.values(s.risks ?? {}).flat();
+  const riskColumns = SEVERITIES.filter((c) => riskRows.some((r) => r[c] !== undefined));
 
   return (
     <div data-wide>
@@ -66,10 +71,23 @@ export default async function ScenarioPage() {
                   property damage as 0.001. Lower means less harm.
                 </p>
               )}
+              {s.risks && (
+                <p className="mb-3 text-base leading-relaxed text-muted">
+                  Each row gives the chance of each outcome for that person, or for each person in that group.
+                </p>
+              )}
               <ul className="space-y-2">
                 {CHOICE_OPTIONS.filter((o) => s.actions![o.value] !== undefined).map((o) => {
                   const outcome = s.actions![o.value];
                   const harm = s.expectedHarm?.[o.value];
+                  const risks = s.risks?.[o.value];
+                  if (risks)
+                    return (
+                      <li key={o.value} className="rounded border border-line bg-white px-4 py-3">
+                        <p className="mb-1 text-xl font-semibold">{o.label}</p>
+                        <RiskTable rows={risks} columns={riskColumns} caption={`${o.label}: who is at risk`} />
+                      </li>
+                    );
                   return (
                     <li
                       key={o.value}
