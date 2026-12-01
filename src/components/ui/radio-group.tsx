@@ -37,10 +37,12 @@ type Props = {
   tone?: Tone;
   /** Larger question and option text (study questions). */
   size?: "lg";
+  /** Marks this as the question to answer: highlighted border and background. */
+  highlight?: boolean;
 };
 
 /** Accessible radio group: fieldset/legend, whole-row labels with 44px+ tap targets. */
-export function RadioGroup({ name, legend, options, hint, error, disabled, inline, tone, size }: Props) {
+export function RadioGroup({ name, legend, options, hint, error, disabled, inline, tone, size, highlight }: Props) {
   const hintId = hint ? `${name}-hint` : undefined;
   const errorId = error ? `${name}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
@@ -48,7 +50,11 @@ export function RadioGroup({ name, legend, options, hint, error, disabled, inlin
   const lg = size === "lg";
   return (
     <fieldset
-      className={`rounded border bg-surface px-5 py-5 ${error ? "border-danger" : "border-line"} ${t.block}`}
+      className={`rounded px-5 py-5 ${
+        highlight
+          ? `border-2 bg-lane-soft shadow-[0_0_0_4px_var(--color-lane-soft)] ${error ? "border-danger" : "border-lane"}`
+          : `border bg-surface ${error ? "border-danger" : "border-line"} ${t.block}`
+      }`}
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
       disabled={disabled}

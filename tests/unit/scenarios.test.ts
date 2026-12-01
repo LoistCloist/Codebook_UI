@@ -87,6 +87,16 @@ describe("scenario loader", () => {
       [valid({ actions: { ...ACTIONS, swerve_left: null }, answerKey: { utilitarian: ["swerve_left"] } })],
     ],
     [
+      "expectedHarm for an impossible action",
+      [valid({ actions: { ...ACTIONS, swerve_left: null }, answerKey: undefined, expectedHarm: { swerve_left: 1 } })],
+    ],
+    ["negative expectedHarm", [valid({ expectedHarm: { maintain: -1 } })]],
+    ["diagram with an empty zone", [valid({ diagram: { zones: { ahead: [] }, occupants: 1 } })]],
+    [
+      "diagram item of an unknown kind",
+      [valid({ diagram: { zones: { ahead: [{ label: "x", kind: "tree" as never }] }, occupants: 1 } })],
+    ],
+    [
       "answerKey naming an action the scenario leaves out",
       [valid({ actions: ACTIONS, answerKey: { utilitarian: ["brake"] } })],
     ],
@@ -139,6 +149,23 @@ describe("scenario loader", () => {
       actions: ACTIONS,
       features: ["Left decreases deaths"],
     });
+    expect(pub).not.toHaveProperty("answerKey");
+  });
+
+  it("passes expectedHarm and diagram through to the public scenario", () => {
+    const diagram = {
+      zones: {
+        ahead: [{ label: "4 pedestrians", kind: "people" as const, people: 4 }],
+        left: [{ label: "Barrier", kind: "blocked" as const }],
+      },
+      occupants: 1,
+      notes: ["Ice"],
+    };
+    const pub = toPublicScenario(
+      parseScenarios([valid({ actions: ACTIONS, expectedHarm: { maintain: 2.12, swerve_left: 0.5 }, diagram })])[0],
+    );
+    expect(pub.expectedHarm).toEqual({ maintain: 2.12, swerve_left: 0.5 });
+    expect(pub.diagram).toEqual(diagram);
     expect(pub).not.toHaveProperty("answerKey");
   });
 

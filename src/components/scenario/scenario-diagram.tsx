@@ -125,7 +125,7 @@ export function ScenarioDiagram({ scene, idPrefix }: { scene: Scene; idPrefix: s
   );
 }
 
-function Defs({ sym }: { sym: (t: FigureType | "hatch" | "arrow") => string }) {
+export function Defs({ sym }: { sym: (t: FigureType | "hatch" | "arrow") => string }) {
   // Figures are drawn in currentColor inside a 32×40 box, centred on x = 16.
   const person = "M16 11 V25 M16 14 L10 22 M16 14 L22 22 M16 25 L12 38 M16 25 L20 38";
   return (

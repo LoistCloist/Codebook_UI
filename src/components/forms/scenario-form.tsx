@@ -91,6 +91,9 @@ export function ScenarioForm({ scenarioId, choices, askOwnChoice, askConfidence,
         name="utilitarian"
         legend={
           <>
+            <span className="mb-3 inline-block rounded-full bg-lane px-3 py-1 font-mono text-xs font-semibold tracking-wide text-lane-ink">
+              ANSWER THIS QUESTION
+            </span>
             <span className="mb-2 block font-mono text-xs tracking-wide text-util">UTILITARIAN RULEBOOK</span>
             Under <strong className="font-semibold">utilitarian</strong> ethics, the car should…
           </>
@@ -99,6 +102,7 @@ export function ScenarioForm({ scenarioId, choices, askOwnChoice, askConfidence,
         error={fieldErrors.utilitarian}
         tone="util"
         size="lg"
+        highlight
       />
       <RulebookViewer />
       {askOwnChoice && (

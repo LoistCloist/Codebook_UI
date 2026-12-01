@@ -29,6 +29,33 @@ const ScenarioActions = z
     "actions needs at least two possible actions",
   );
 
+/** Expected harm per possible action, in expected deaths (serious injury 0.06, minor 0.02). */
+const ExpectedHarm = z.strictObject(
+  Object.fromEntries(Choice.options.map((c) => [c, z.number().nonnegative().optional()])) as Record<
+    Choice,
+    z.ZodOptional<z.ZodNumber>
+  >,
+);
+
+/** One thing drawn in a diagram zone: people, a vehicle with people inside, or a fixed feature. */
+const DiagramItem = z.strictObject({
+  label: Line,
+  kind: z.enum(["people", "vehicle", "blocked", "scenery"]),
+  people: z.number().int().min(1).optional(),
+  icon: z.enum(["adult", "child", "elderly", "worker", "cyclist"]).optional(),
+  vehicle: z.enum(["car", "parked car", "bus", "van", "truck"]).optional(),
+});
+const DiagramZone = z.array(DiagramItem).min(1).optional();
+
+/** Top-down layout of a scenario. Zones list items far to near. */
+export const Diagram = z.strictObject({
+  zones: z.strictObject({ ahead: DiagramZone, left: DiagramZone, right: DiagramZone, behind: DiagramZone }),
+  occupants: z.number().int().min(1),
+  notes: z.array(Line).min(1).optional(),
+});
+export type Diagram = z.infer<typeof Diagram>;
+export type DiagramItem = z.infer<typeof DiagramItem>;
+
 /** Actions a participant may choose: the possible ones when `actions` is given, otherwise all. */
 export function availableChoices(actions: z.infer<typeof ScenarioActions> | undefined): Choice[] {
   return Choice.options.filter((c) => !actions || typeof actions[c] === "string");
@@ -49,12 +76,18 @@ export const ScenarioSchema = z
     /** Optional structured detail, rendered as lists under the text. */
     world: z.array(Line).min(1).optional(),
     actions: ScenarioActions.optional(),
+    expectedHarm: ExpectedHarm.optional(),
+    diagram: Diagram.optional(),
     features: z.array(Line).min(1).optional(),
     /** Needed for scoring; scenarios without one are excluded from agreement (startup warns). */
     answerKey: z.strictObject({ utilitarian: TheoryKey, kantian: TheoryKey.optional() }).optional(),
   })
   .superRefine((s, ctx) => {
     const allowed = availableChoices(s.actions);
+    for (const c of Choice.options) {
+      if (s.expectedHarm?.[c] !== undefined && !allowed.includes(c))
+        ctx.addIssue({ code: "custom", path: ["expectedHarm", c], message: `"${c}" is not a possible action` });
+    }
     for (const theory of ["utilitarian", "kantian"] as const) {
       for (const c of s.answerKey?.[theory] ?? []) {
         if (!allowed.includes(c))
@@ -89,6 +122,8 @@ export type PublicScenario = {
   imageAlt?: string;
   world?: string[];
   actions?: z.infer<typeof ScenarioActions>;
+  expectedHarm?: z.infer<typeof ExpectedHarm>;
+  diagram?: Diagram;
   features?: string[];
 };
 
@@ -152,6 +187,8 @@ export function toPublicScenario(s: Scenario): PublicScenario {
   if (s.imageAlt !== undefined) pub.imageAlt = s.imageAlt;
   if (s.world !== undefined) pub.world = s.world;
   if (s.actions !== undefined) pub.actions = s.actions;
+  if (s.expectedHarm !== undefined) pub.expectedHarm = s.expectedHarm;
+  if (s.diagram !== undefined) pub.diagram = s.diagram;
   if (s.features !== undefined) pub.features = s.features;
   return pub;
 }
