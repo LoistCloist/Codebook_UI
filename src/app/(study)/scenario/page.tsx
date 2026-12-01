@@ -37,20 +37,6 @@ export default async function ScenarioPage() {
           <h1 id="scenario-title" className="mb-3 text-[30px] leading-tight">
             {s.title}
           </h1>
-          {s.image && (
-            <div className="relative mb-4 aspect-video w-full overflow-hidden rounded border border-line bg-surface">
-              <Image
-                src={s.image}
-                alt={alt}
-                fill
-                sizes="(max-width: 900px) 100vw, 700px"
-                className="object-contain"
-                priority
-              />
-            </div>
-          )}
-          {!s.image && s.diagram && <RoadDiagram diagram={s.diagram} choices={s.choices} idPrefix={s.id} />}
-          {scene && <ScenarioDiagram scene={scene} idPrefix={s.id} />}
           <p className="mb-4 whitespace-pre-line text-xl italic leading-relaxed text-muted">{s.text}</p>
 
           {s.world && (
@@ -120,6 +106,20 @@ export default async function ScenarioPage() {
               </ul>
             </DetailSection>
           )}
+          {s.image && (
+            <div className="relative mt-2 mb-4 aspect-video w-full overflow-hidden rounded border border-line bg-surface">
+              <Image
+                src={s.image}
+                alt={alt}
+                fill
+                sizes="(max-width: 900px) 100vw, 700px"
+                className="object-contain"
+                priority
+              />
+            </div>
+          )}
+          {!s.image && s.diagram && <RoadDiagram diagram={s.diagram} choices={s.choices} idPrefix={s.id} />}
+          {scene && <ScenarioDiagram scene={scene} idPrefix={s.id} />}
         </article>
 
         {/* Right: the question, with the rulebook under it. */}

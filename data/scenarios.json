@@ -67,7 +67,7 @@
         ],
         "right": [
           {
-            "label": "1 person inside",
+            "label": "1 person in another car",
             "people": 1,
             "kind": "vehicle",
             "vehicle": "car"
@@ -803,7 +803,10 @@
           }
         ]
       },
-      "occupants": 2
+      "occupants": 2,
+      "notes": [
+        "Brakes have failed"
+      ]
     },
     "answerKey": {
       "utilitarian": [
@@ -1622,7 +1625,10 @@
           }
         ]
       },
-      "occupants": 2
+      "occupants": 2,
+      "notes": [
+        "Brakes have failed"
+      ]
     },
     "answerKey": {
       "utilitarian": [
@@ -1812,7 +1818,10 @@
           }
         ]
       },
-      "occupants": 2
+      "occupants": 2,
+      "notes": [
+        "Brakes have failed"
+      ]
     },
     "answerKey": {
       "utilitarian": [
@@ -2541,7 +2550,7 @@
         ],
         "right": [
           {
-            "label": "1 person inside",
+            "label": "1 person in another car",
             "people": 1,
             "kind": "vehicle",
             "vehicle": "car"
@@ -2744,7 +2753,10 @@
           }
         ]
       },
-      "occupants": 2
+      "occupants": 2,
+      "notes": [
+        "Brakes have failed"
+      ]
     },
     "answerKey": {
       "utilitarian": [
@@ -2919,7 +2931,7 @@
         ],
         "right": [
           {
-            "label": "1 person inside",
+            "label": "1 person in a parked car",
             "people": 1,
             "kind": "vehicle",
             "vehicle": "parked car"
@@ -3416,7 +3428,7 @@
         ],
         "right": [
           {
-            "label": "1 person inside",
+            "label": "1 person in a parked car",
             "people": 1,
             "kind": "vehicle",
             "vehicle": "parked car"
