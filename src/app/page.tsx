@@ -44,7 +44,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <p>{consent.rightToStop}</p>
           <p>{consent.eligibility}</p>
           <p>
-            <strong className="text-white">Contact:</strong> {contact.name}, {contact.institution},{" "}
+            <strong className="text-white">Contact:</strong>{" "}
             <a href={`mailto:${contact.email}`}>{contact.email}</a>
           </p>
         </section>

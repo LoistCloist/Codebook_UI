@@ -1,5 +1,4 @@
 // Study copy and flags. Safe to import from client components: no answers live here.
-// PLACEHOLDER text: the researcher replaces everything marked [PLACEHOLDER].
 // Correct comprehension answers are in ./comprehension-answers.ts (server-only).
 
 import type { Choice } from "@/lib/schemas";
@@ -7,26 +6,23 @@ import type { Choice } from "@/lib/schemas";
 type Option<V extends string> = { value: V; label: string };
 
 export const study = {
-  title: "[PLACEHOLDER] Self-driving car dilemmas and ethical theories",
+  title: "Self-driving car dilemmas and ethical theories",
 
   /** Optional per-scenario questions (spec: default off). */
   askOwnChoice: false,
   askConfidence: false,
 
   contact: {
-    name: "[PLACEHOLDER] Researcher name",
-    email: "researcher@example.org",
-    institution: "[PLACEHOLDER] Institution",
+    email: "automotive.ethics.vip@gmail.com",
   },
 
   consent: {
     purpose:
-      "[PLACEHOLDER] This study asks how people apply utilitarian and Kantian ethics to dilemmas faced by self-driving cars.",
-    // [PLACEHOLDER] confirm against a pilot run.
+      "This study asks how people apply utilitarian ethics to dilemmas faced by self-driving cars.",
     estimatedMinutes: 10,
     anonymity:
-      "[PLACEHOLDER] Your responses are anonymous. We sign you in with Google only to make sure each person responds once; we do not store your email address, name or profile picture.",
-    rightToStop: "[PLACEHOLDER] Taking part is voluntary. You may stop at any time without giving a reason.",
+      "Your responses are anonymous. We sign you in with Google only to make sure each person responds once; we do not store your email address, name or profile picture.",
+    rightToStop: "Taking part is voluntary. You may stop at any time without giving a reason.",
     eligibility: "You must be 18 or older to take part.",
     checkboxLabel: "I am 18 or older, I have read the information above, and I consent to take part.",
   },
@@ -53,7 +49,7 @@ export const study = {
   comprehension: [
     {
       id: "q1",
-      prompt: "[PLACEHOLDER] According to utilitarianism, what makes an action right?",
+      prompt: "According to utilitarianism, what makes an action right?",
       options: [
         { value: "consequences", label: "Its overall consequences" },
         { value: "duty", label: "Whether it follows a moral rule or duty" },
@@ -100,7 +96,7 @@ export const study = {
   debrief: {
     heading: "Thank you for taking part",
     explanation:
-      "[PLACEHOLDER] This study examines how well people can apply utilitarian and Kantian reasoning to autonomous-vehicle dilemmas. Your answers help us understand how these theories are interpreted in practice.",
+      "This study examines how well people can apply utilitarian reasoning to autonomous-vehicle dilemmas. Your answers help us understand how this theory is interpreted in practice.",
   },
 
   completedMessage: "You've already completed this study, thank you.",

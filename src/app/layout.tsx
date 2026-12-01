@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="mx-auto max-w-2xl border-t border-dashed border-line-strong px-4 py-6 text-sm text-muted">
           <p>
-            Questions about this study? Contact {study.contact.name}, {study.contact.institution}:{" "}
+            Questions about this study? Contact{" "}
             <a href={`mailto:${study.contact.email}`}>{study.contact.email}</a>
           </p>
         </footer>

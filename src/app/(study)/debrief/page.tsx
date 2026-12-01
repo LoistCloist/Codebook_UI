@@ -16,7 +16,7 @@ export default async function DebriefPage() {
       <h2 className="pt-4 font-mono text-xs font-normal tracking-wide text-on-dark-muted">ABOUT THIS STUDY</h2>
       <p>{study.debrief.explanation}</p>
       <p>
-        If you have any questions, contact {contact.name}, {contact.institution}, at{" "}
+        If you have any questions, contact{" "}
         <a href={`mailto:${contact.email}`}>{contact.email}</a>.
       </p>
     </DarkPanel>

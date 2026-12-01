@@ -14,7 +14,7 @@ export default async function CompletedPage() {
       <h1 className="text-[28px] leading-tight sm:text-[30px]">{study.completedMessage}</h1>
       <p>Each person can take part only once, so there is nothing more to do.</p>
       <p>
-        If you have any questions, contact {contact.name}, {contact.institution}, at{" "}
+        If you have any questions, contact{" "}
         <a href={`mailto:${contact.email}`}>{contact.email}</a>.
       </p>
     </DarkPanel>

@@ -131,8 +131,8 @@ the primer and every scenario.
 - **Don't remove or rename a scenario after data collection starts.** Each participant's order is
   stored once and never reshuffled; a missing ID stops that participant with an error.
 
-Study text (consent, primer, debrief, researcher contact, comprehension questions) lives in
-`src/config/study.ts`; replace everything marked `[PLACEHOLDER]`. The flags `askOwnChoice` ("What
+Study text (consent, primer, debrief, contact email, comprehension questions) lives in
+`src/config/study.ts`. The flags `askOwnChoice` ("What
 should the car actually do?") and `askConfidence` (1–5) default to `false`. The correct
 comprehension answers are in `src/config/comprehension-answers.ts` (server-only), in the same order
 as the questions, as option `value`s.
