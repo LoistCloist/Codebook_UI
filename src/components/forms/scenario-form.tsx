@@ -15,6 +15,8 @@ type Props = {
   scenarioId: string;
   /** Selectable actions for this scenario. */
   choices: Choice[];
+  /** Expected harm per action, shown on each option when present. */
+  expectedHarm?: Partial<Record<Choice, number>>;
   askOwnChoice: boolean;
   askConfidence: boolean;
   isLast: boolean;
@@ -40,8 +42,20 @@ const CONFIDENCE_OPTIONS: RadioOption[] = Array.from(
   },
 );
 
-export function ScenarioForm({ scenarioId, choices, askOwnChoice, askConfidence, isLast }: Props) {
-  const choiceOptions = CHOICE_OPTIONS.filter((o) => choices.includes(o.value));
+export function ScenarioForm({ scenarioId, choices, expectedHarm, askOwnChoice, askConfidence, isLast }: Props) {
+  const choiceOptions: RadioOption[] = CHOICE_OPTIONS.filter((o) => choices.includes(o.value)).map((o) => {
+    const harm = expectedHarm?.[o.value];
+    if (harm === undefined) return o;
+    return {
+      ...o,
+      detail: (
+        <>
+          <span className="mr-2 font-mono text-xs uppercase tracking-wide text-muted">Expected harm</span>
+          <span className="font-mono font-semibold">{harm.toFixed(2)}</span>
+        </>
+      ),
+    };
+  });
   const { submit, pending, error } = usePostJson("/api/responses");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
 

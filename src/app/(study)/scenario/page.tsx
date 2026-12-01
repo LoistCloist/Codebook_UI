@@ -110,6 +110,7 @@ export default async function ScenarioPage() {
             key={s.id}
             scenarioId={s.id}
             choices={s.choices}
+            expectedHarm={s.expectedHarm}
             askOwnChoice={s.askOwnChoice}
             askConfidence={s.askConfidence}
             isLast={isLast}

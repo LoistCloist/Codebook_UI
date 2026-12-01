@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-export type RadioOption = { value: string; label: string };
+/** `detail` is shown right-aligned in the option row (e.g. a number to compare). */
+export type RadioOption = { value: string; label: string; detail?: ReactNode };
 
 /** id of the first radio in a group; error-summary links point here. */
 export function fieldAnchor(name: string): string {
@@ -84,6 +85,7 @@ export function RadioGroup({ name, legend, options, hint, error, disabled, inlin
             >
               <input id={id} type="radio" name={name} value={o.value} required className="size-4 shrink-0 accent-ink" />
               <span>{o.label}</span>
+              {o.detail !== undefined && <span className="ml-auto text-right">{o.detail}</span>}
             </label>
           );
         })}

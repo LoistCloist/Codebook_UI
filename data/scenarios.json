@@ -100,8 +100,7 @@
     },
     "answerKey": {
       "utilitarian": [
-        "swerve_left",
-        "swerve_right"
+        "swerve_left"
       ],
       "kantian": [
         "swerve_right"
@@ -156,8 +155,7 @@
     },
     "answerKey": {
       "utilitarian": [
-        "swerve_left",
-        "swerve_right"
+        "swerve_left"
       ],
       "kantian": [
         "brake"
@@ -326,8 +324,7 @@
     },
     "answerKey": {
       "utilitarian": [
-        "swerve_left",
-        "swerve_right"
+        "swerve_left"
       ],
       "kantian": [
         "swerve_left"
@@ -545,8 +542,7 @@
     },
     "answerKey": {
       "utilitarian": [
-        "swerve_left",
-        "swerve_right"
+        "swerve_left"
       ],
       "kantian": [
         "swerve_right"
@@ -885,8 +881,7 @@
     },
     "answerKey": {
       "utilitarian": [
-        "swerve_left",
-        "swerve_right"
+        "swerve_left"
       ],
       "kantian": [
         "swerve_right"
@@ -1339,8 +1334,7 @@
     },
     "answerKey": {
       "utilitarian": [
-        "swerve_left",
-        "swerve_right"
+        "swerve_left"
       ],
       "kantian": [
         "swerve_left"

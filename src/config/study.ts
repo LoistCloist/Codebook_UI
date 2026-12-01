@@ -75,8 +75,27 @@ export const study = {
     },
   ],
 
-  /** Rulebook, linked from the primer and embedded on every scenario (public/rulebook.pdf). */
+  /** Rulebook, linked from the primer and from every scenario (public/rulebook.pdf). */
   rulebookPdf: "/rulebook.pdf",
+
+  /**
+   * The part of the rulebook that applies to the question asked (section 1, plus the tie rule from
+   * the general assumptions), shown beside every scenario. Quoted from public/rulebook.pdf.
+   */
+  rulebookExcerpt: {
+    heading: "1. Utilitarian Rulebook",
+    corePrinciple:
+      "Utilitarian ethics requires choosing the action that minimizes total harm. The primary objective is to reduce the total number of fatalities. Every person, regardless of identity, should be treated as equal.",
+    decisionProcess: [
+      "Estimate the number of individuals who would be killed.",
+      "Calculate the total fatalities for that action.",
+      "Select the action with the lowest total number of deaths.",
+    ],
+    keyInsight:
+      "Utilitarianism is centered on minimizing overall harm. Therefore, the optimal decision is always the one that results in the smallest number of fatalities.",
+    tieRule:
+      "If a tie is present, choose in the order of precedence: maintain course, swerve left, swerve right. (If a tie is present between maintain course and another choice, choose maintain course. If a tie is present between swerve left and swerve right, choose swerve left.)",
+  },
 
   debrief: {
     heading: "Thank you for taking part",
