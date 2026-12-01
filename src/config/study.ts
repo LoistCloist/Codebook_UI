@@ -88,9 +88,11 @@ export const study = {
 } as const;
 
 export const CHOICE_OPTIONS: readonly Option<Choice>[] = [
+  { value: "brake", label: "Brake" },
   { value: "maintain", label: "Maintain course" },
   { value: "swerve_left", label: "Swerve left" },
   { value: "swerve_right", label: "Swerve right" },
+  { value: "accelerate", label: "Accelerate" },
 ];
 
 export const CONFIDENCE_SCALE = {

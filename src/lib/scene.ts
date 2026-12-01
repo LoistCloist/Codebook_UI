@@ -15,7 +15,7 @@ export type Group =
 
 export type Scene = { ahead: Group; left: Group; passengers: number };
 
-type Actions = { maintain: string; swerve_left: string; swerve_right: string };
+type Actions = { maintain?: string | null; swerve_left?: string | null; swerve_right?: string | null };
 
 const TYPE_BY_LABEL: Record<string, FigureType> = {
   "adult pedestrian": "adult",
@@ -60,6 +60,7 @@ function parseGroup(text: string, suffix: string): Group | null {
 }
 
 export function parseScene(actions: Actions): Scene | null {
+  if (!actions.maintain || !actions.swerve_left || !actions.swerve_right) return null;
   const ahead = parseGroup(actions.maintain, "ahead");
   const left = parseGroup(actions.swerve_left, "on the left");
   const pm = /^kills (\d+) passengers? in the AV$/.exec(actions.swerve_right.trim());

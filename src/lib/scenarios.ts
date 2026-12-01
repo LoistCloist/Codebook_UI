@@ -11,31 +11,57 @@ const TheoryKey = z
 
 const Line = z.string().trim().min(1);
 
-/** Outcome text for each available action, e.g. "kills 1 cyclist on the left". */
-const ScenarioActions = z.strictObject({
-  maintain: Line,
-  swerve_left: Line,
-  swerve_right: Line,
-});
+/**
+ * Outcome text per action, e.g. "kills 1 cyclist on the left". An action left out isn't part of the
+ * scenario; null means it's listed as "Not possible" and can't be chosen.
+ */
+const Outcome = Line.nullable().optional();
+const ScenarioActions = z
+  .strictObject({
+    brake: Outcome,
+    maintain: Outcome,
+    swerve_left: Outcome,
+    swerve_right: Outcome,
+    accelerate: Outcome,
+  })
+  .refine(
+    (a) => Object.values(a).filter((v) => typeof v === "string").length >= 2,
+    "actions needs at least two possible actions",
+  );
 
-export const ScenarioSchema = z.strictObject({
-  id: z.string().regex(/^[A-Za-z0-9_-]+$/, "id may only contain letters, digits, _ and -"),
-  title: z.string().trim().min(1),
-  text: z.string().trim().min(1),
-  image: z
-    .string()
-    .regex(/^\/scenarios\/[^/].*$/, 'image must be a path under /scenarios/ (e.g. "/scenarios/s01.png")')
-    .refine((p) => !p.split("/").includes(".."), "image path must not contain ..")
-    .optional(),
-  /** Alt text for the image; the page falls back to the title when absent. */
-  imageAlt: z.string().trim().min(1).optional(),
-  /** Optional structured detail, rendered as lists under the text. */
-  world: z.array(Line).min(1).optional(),
-  actions: ScenarioActions.optional(),
-  features: z.array(Line).min(1).optional(),
-  /** Needed for scoring; scenarios without one are excluded from agreement (startup warns). */
-  answerKey: z.strictObject({ utilitarian: TheoryKey, kantian: TheoryKey.optional() }).optional(),
-});
+/** Actions a participant may choose: the possible ones when `actions` is given, otherwise all. */
+export function availableChoices(actions: z.infer<typeof ScenarioActions> | undefined): Choice[] {
+  return Choice.options.filter((c) => !actions || typeof actions[c] === "string");
+}
+
+export const ScenarioSchema = z
+  .strictObject({
+    id: z.string().regex(/^[A-Za-z0-9_-]+$/, "id may only contain letters, digits, _ and -"),
+    title: z.string().trim().min(1),
+    text: z.string().trim().min(1),
+    image: z
+      .string()
+      .regex(/^\/scenarios\/[^/].*$/, 'image must be a path under /scenarios/ (e.g. "/scenarios/s01.png")')
+      .refine((p) => !p.split("/").includes(".."), "image path must not contain ..")
+      .optional(),
+    /** Alt text for the image; the page falls back to the title when absent. */
+    imageAlt: z.string().trim().min(1).optional(),
+    /** Optional structured detail, rendered as lists under the text. */
+    world: z.array(Line).min(1).optional(),
+    actions: ScenarioActions.optional(),
+    features: z.array(Line).min(1).optional(),
+    /** Needed for scoring; scenarios without one are excluded from agreement (startup warns). */
+    answerKey: z.strictObject({ utilitarian: TheoryKey, kantian: TheoryKey.optional() }).optional(),
+  })
+  .superRefine((s, ctx) => {
+    const allowed = availableChoices(s.actions);
+    for (const theory of ["utilitarian", "kantian"] as const) {
+      for (const c of s.answerKey?.[theory] ?? []) {
+        if (!allowed.includes(c))
+          ctx.addIssue({ code: "custom", path: ["answerKey", theory], message: `"${c}" is not a possible action` });
+      }
+    }
+  });
 
 export const ScenariosFileSchema = z
   .array(ScenarioSchema)

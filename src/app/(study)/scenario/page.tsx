@@ -58,12 +58,17 @@ export default async function ScenarioPage() {
           {s.actions && (
             <DetailSection id="scenario-actions" heading="Actions and outcomes" plain>
               <dl className="space-y-2">
-                {CHOICE_OPTIONS.map((o) => (
-                  <div key={o.value} className="rounded border border-line bg-white px-4 py-3 text-xl">
-                    <dt className="mr-1 inline font-semibold">{o.label}:</dt>
-                    <dd className="inline">{s.actions![o.value]}</dd>
-                  </div>
-                ))}
+                {CHOICE_OPTIONS.filter((o) => s.actions![o.value] !== undefined).map((o) => {
+                  const outcome = s.actions![o.value];
+                  return (
+                    <div key={o.value} className="rounded border border-line bg-white px-4 py-3 text-xl">
+                      <dt className="mr-1 inline font-semibold">{o.label}:</dt>
+                      <dd className={`inline ${outcome === null ? "italic text-muted" : ""}`}>
+                        {outcome ?? "Not possible"}
+                      </dd>
+                    </div>
+                  );
+                })}
               </dl>
             </DetailSection>
           )}
@@ -83,6 +88,7 @@ export default async function ScenarioPage() {
           <ScenarioForm
             key={s.id}
             scenarioId={s.id}
+            choices={s.choices}
             askOwnChoice={s.askOwnChoice}
             askConfidence={s.askConfidence}
             isLast={isLast}

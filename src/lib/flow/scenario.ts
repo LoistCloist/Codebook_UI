@@ -4,7 +4,8 @@ import { study } from "@/config/study";
 import { getNextStep } from "@/lib/flow/next-step";
 import { countAnswered, isUniqueViolation } from "@/lib/flow/participant";
 import { randomQuestionOrder } from "@/lib/flow/shuffle";
-import { getScenario, toPublicScenario, type PublicScenario } from "@/lib/scenarios";
+import type { Choice } from "@/lib/schemas";
+import { availableChoices, getScenario, toPublicScenario, type PublicScenario } from "@/lib/scenarios";
 
 // Owner: Agent 3.
 
@@ -12,6 +13,8 @@ export type ServedScenario = PublicScenario & {
   position: number;
   total: number;
   questionOrder: "U_first" | "K_first";
+  /** The actions the participant may choose, in display order. */
+  choices: Choice[];
   askOwnChoice: boolean;
   askConfidence: boolean;
 };
@@ -82,6 +85,7 @@ export async function serveCurrentScenario(participantId: string): Promise<Serve
     position: step.position,
     total: step.total,
     questionOrder: row.questionOrder,
+    choices: availableChoices(scenario.actions),
     askOwnChoice: study.askOwnChoice,
     askConfidence: study.askConfidence,
   };

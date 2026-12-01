@@ -13,6 +13,8 @@ type Field = "utilitarian" | "own" | "confidence";
 
 type Props = {
   scenarioId: string;
+  /** Selectable actions for this scenario. */
+  choices: Choice[];
   askOwnChoice: boolean;
   askConfidence: boolean;
   isLast: boolean;
@@ -38,7 +40,8 @@ const CONFIDENCE_OPTIONS: RadioOption[] = Array.from(
   },
 );
 
-export function ScenarioForm({ scenarioId, askOwnChoice, askConfidence, isLast }: Props) {
+export function ScenarioForm({ scenarioId, choices, askOwnChoice, askConfidence, isLast }: Props) {
+  const choiceOptions = CHOICE_OPTIONS.filter((o) => choices.includes(o.value));
   const { submit, pending, error } = usePostJson("/api/responses");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
 
@@ -92,7 +95,7 @@ export function ScenarioForm({ scenarioId, askOwnChoice, askConfidence, isLast }
             Under <strong className="font-semibold">utilitarian</strong> ethics, the car should…
           </>
         }
-        options={CHOICE_OPTIONS}
+        options={choiceOptions}
         error={fieldErrors.utilitarian}
         tone="util"
         size="lg"
@@ -102,7 +105,7 @@ export function ScenarioForm({ scenarioId, askOwnChoice, askConfidence, isLast }
         <RadioGroup
           name="own"
           legend="In your own view, what should the car actually do?"
-          options={CHOICE_OPTIONS}
+          options={choiceOptions}
           error={fieldErrors.own}
           size="lg"
         />

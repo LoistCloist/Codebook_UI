@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   SCENARIOS_PATH,
+  availableChoices,
   getScenario,
   getScenarios,
   loadScenariosFile,
@@ -64,7 +65,7 @@ describe("scenario loader", () => {
   it.each([
     ["empty list", []],
     ["not an array", { id: "s01" }],
-    ["invalid choice", [valid({ answerKey: { utilitarian: ["brake" as never], kantian: ["maintain"] } })]],
+    ["invalid choice", [valid({ answerKey: { utilitarian: ["reverse" as never], kantian: ["maintain"] } })]],
     ["empty answerKey array", [valid({ answerKey: { utilitarian: [], kantian: ["maintain"] } })]],
     [
       "repeated choice in answerKey",
@@ -79,7 +80,16 @@ describe("scenario loader", () => {
     ["blank world line", [valid({ world: [" "] })]],
     ["empty features list", [valid({ features: [] })]],
     ["actions missing a choice", [{ ...valid(), actions: { maintain: "a", swerve_left: "b" } }]],
-    ["actions with an unknown choice", [{ ...valid(), actions: { ...ACTIONS, brake: "d" } }]],
+    ["actions with an unknown choice", [{ ...valid(), actions: { ...ACTIONS, reverse: "d" } }]],
+    ["actions with fewer than two possible", [valid({ actions: { maintain: "a", swerve_left: null } })]],
+    [
+      "answerKey naming an impossible action",
+      [valid({ actions: { ...ACTIONS, swerve_left: null }, answerKey: { utilitarian: ["swerve_left"] } })],
+    ],
+    [
+      "answerKey naming an action the scenario leaves out",
+      [valid({ actions: ACTIONS, answerKey: { utilitarian: ["brake"] } })],
+    ],
     ["answerKey with only a Kantian key", [{ ...valid(), answerKey: { kantian: ["maintain"] } }]],
   ])("rejects %s", (_name, raw) => {
     expect(() => parseScenarios(raw)).toThrow(/malformed/);
@@ -130,5 +140,21 @@ describe("scenario loader", () => {
       features: ["Left decreases deaths"],
     });
     expect(pub).not.toHaveProperty("answerKey");
+  });
+
+  it("offers only the possible actions as choices", () => {
+    const s = parseScenarios([
+      valid({
+        actions: { brake: "a", maintain: "b", swerve_left: null, swerve_right: "c", accelerate: "d" },
+        answerKey: { utilitarian: ["brake"] },
+      }),
+    ])[0];
+    expect(availableChoices(s.actions)).toEqual(["brake", "maintain", "swerve_right", "accelerate"]);
+    expect(availableChoices(parseScenarios([valid({ actions: ACTIONS })])[0].actions)).toEqual([
+      "maintain",
+      "swerve_left",
+      "swerve_right",
+    ]);
+    expect(availableChoices(undefined)).toEqual(["brake", "maintain", "swerve_left", "swerve_right", "accelerate"]);
   });
 });
